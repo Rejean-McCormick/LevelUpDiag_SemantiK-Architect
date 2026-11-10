@@ -110,3 +110,7 @@ See `docs/SEMANTIK_ARCHITECT_PROFILE.md` for the exact diagnostic contract.
 ## Deep adversarial campaign
 
 `deep` is intentionally more expensive than `standard`. It creates all mutation fixtures only in temporary directories and never patches the target checkout. It is intended for pre-release bug hunting and should be run sequentially (`--jobs 1`) when investigating order/state issues.
+
+## Branch 04 functional-chain alignment
+
+See [final-system reader/language boundaries](docs/BRANCH04_CROSS_READER_DIAGNOSTIC.md). This is a pinned-snapshot coordination note and does not override owner normative contracts or qualify public publication.
