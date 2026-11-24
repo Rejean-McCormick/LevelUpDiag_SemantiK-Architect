@@ -78,8 +78,7 @@
       "README.md",
       "LICENSE",
       "pyproject.toml",
-      "DOCUMENTATION_MANIFEST.md",
-      "VALIDATION_REPORT.md",
+      "docs/00_START_HERE.md",
       "docs/02_ARCHITECTURE_LOCK.md",
       "docs/03_DOMAIN_MODEL_LOCK.md",
       "docs/04_COMMUNICATION_SEMANTICS_LOCK.md",
@@ -313,6 +312,9 @@
       "redis",
       "arq",
       "boto3"
+    ],
+    "allowed_grammar_source_globs": [
+      "profiles/**/*.gf"
     ]
   }
 }

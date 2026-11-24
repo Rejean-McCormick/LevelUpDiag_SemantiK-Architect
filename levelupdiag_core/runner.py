@@ -70,6 +70,12 @@ def run_campaign(tool_root: Path, selection: str, target_override=None, jobs=Non
     active = {}
     pool = ThreadPoolExecutor(max_workers=max_jobs)
 
+    def record_blocked(meta, dependencies):
+        """Persist scheduler-generated evidence before summaries/latest refer to it."""
+        data = _result_for_blocked(meta, run_id, target, dependencies)
+        write_json(run_root / "levels" / meta["id"] / "result.json", data)
+        return data
+
     def launch(meta):
         level_dir = run_root / "levels" / meta["id"]
         level_dir.mkdir(parents=True, exist_ok=True)
@@ -119,7 +125,7 @@ def run_campaign(tool_root: Path, selection: str, target_override=None, jobs=Non
             if ff and any(r.get("verdict") in {"FAIL","ERROR","CONFIG_ERROR"} for r in results.values()):
                 for lid in list(pending):
                     meta = by_id[lid]
-                    results[lid] = _result_for_blocked(meta, run_id, target, {"fail_fast":"campaign stopped"})
+                    results[lid] = record_blocked(meta, {"fail_fast":"campaign stopped"})
                     pending.remove(lid)
                 continue
 
@@ -130,7 +136,7 @@ def run_campaign(tool_root: Path, selection: str, target_override=None, jobs=Non
                 if all(d in results for d in deps):
                     bad = {d:results[d].get("verdict") for d in deps if results[d].get("verdict") in HARD_DEP_BLOCK}
                     if bad:
-                        results[lid] = _result_for_blocked(meta, run_id, target, bad)
+                        results[lid] = record_blocked(meta, bad)
                         pending.remove(lid)
                     else:
                         ready.append(meta)
@@ -153,7 +159,7 @@ def run_campaign(tool_root: Path, selection: str, target_override=None, jobs=Non
             elif not launched and pending and not active:
                 # Defensive cycle guard; manifest validation should normally prevent this case.
                 for lid in list(pending):
-                    results[lid] = _result_for_blocked(by_id[lid], run_id, target, {"scheduler":"no runnable dependency state"})
+                    results[lid] = record_blocked(by_id[lid], {"scheduler":"no runnable dependency state"})
                     pending.remove(lid)
     finally:
         pool.shutdown(wait=True)

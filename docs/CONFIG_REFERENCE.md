@@ -21,9 +21,9 @@ when present, is recursively merged over it.
 - `local_packages`: package roots considered local for import resolution.
 - `active_python_roots`: Python trees parsed by S20.
 - `required_paths`: locked SA v1 docs, schemas and implementation boundaries required by S10.
-- `forbidden_paths`, `forbidden_globs`: competing architectures/grammar-source paths rejected by S10.
+- `forbidden_paths`, `forbidden_globs`: competing architectures/grammar-source paths rejected by S10. `**/*.gf` stays forbidden globally except for explicit `allowed_grammar_source_globs` under `profiles/**/*.gf`; GF sources anywhere else remain forbidden.
 - `core_forbidden_import_prefixes`, `application_forbidden_import_prefixes`: dependency-direction policy for S20.
-- `schema_files`, `schema_example_pairs`: S30 contract set.
+- `schema_files`, `schema_example_pairs`: S30 contract set. S30 requires one-to-one coverage of active `schemas/*.json` by the declared schema inventory; formal schema/example validation remains mandatory for a PASS when `jsonschema` is available. No obsolete root-level `DOCUMENTATION_MANIFEST.md` is required.
 - `runtime_root`, `runtime_manifest_globs`: S40 RuntimeSet discovery.
 - `required_operations`: S50 executable SA↔GF v1 operation registry.
 - `public_sdk_methods`, `cli_commands`, `http_paths`: S70 public surface.

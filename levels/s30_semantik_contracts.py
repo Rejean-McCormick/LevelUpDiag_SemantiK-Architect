@@ -106,17 +106,27 @@ print(json.dumps({"available":True,"errors":errors}))
             evidence=errors or {"schema_count": len(schema_files), "example_pairs": len(p.get("schema_example_pairs", []))},
         )
 
-    manifest = root / "DOCUMENTATION_MANIFEST.md"
-    text = manifest.read_text(encoding="utf-8", errors="replace") if manifest.is_file() else ""
-    missing_refs = [rel for rel in schema_files if rel not in text]
+    # The target's active schema inventory is the on-disk schemas/ tree,
+    # covered by the explicit S30 schema_files configuration and by the
+    # target-owned canonical validator. An obsolete documentation-manifest
+    # filename must not be treated as an authority.
+    actual = {path.relative_to(root).as_posix() for path in (root / "schemas").glob("*.json")}
+    declared = set(schema_files)
+    undeclared = sorted(actual - declared)
+    missing = sorted(declared - actual)
+    duplicate_paths = sorted({rel for rel in schema_files if schema_files.count(rel) > 1})
+    problems = {"undeclared": undeclared, "missing": missing, "duplicate": duplicate_paths}
+    invalid = any(problems.values())
     report.add(
-        "semantik.contracts.documentation_manifest_alignment",
-        "FAIL" if missing_refs else "PASS",
+        "semantik.contracts.schema_inventory_alignment",
+        "FAIL" if invalid else "PASS",
         "contracts",
-        "Every declared schema is indexed by the documentation authority manifest."
-        if not missing_refs
-        else "The documentation manifest does not index every active schema contract.",
-        evidence=missing_refs or None,
+        "The active on-disk schemas are fully and uniquely declared for S30 validation."
+        if not invalid
+        else "The active schema inventory differs from the S30 declared schema set.",
+        evidence=problems if invalid else {"schema_count": len(actual)},
+        recommendation="Reconcile the S30 schema inventory with the canonical repository schemas before qualification."
+        if invalid else None,
     )
 
 

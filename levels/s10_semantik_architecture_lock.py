@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from pathlib import Path
+from fnmatch import fnmatchcase
 
 
 def run(cfg, report):
@@ -32,7 +33,12 @@ def run(cfg, report):
                 rel = hit.relative_to(root).as_posix()
             except ValueError:
                 rel = str(hit)
-            if rel not in forbidden:
+            # The global GF ban remains fail-closed outside canonical profile sources.
+            allowed_gf = rel.endswith(".gf") and any(
+                fnmatchcase(rel, allowed)
+                for allowed in p.get("allowed_grammar_source_globs", [])
+            )
+            if not allowed_gf and rel not in forbidden:
                 forbidden.append(rel)
     report.add(
         "semantik.architecture.single_canonical_tree",
