@@ -86,14 +86,15 @@ def run(cfg, report):
         evidence=static_errors or {"runtime_set_ids": runtime_ids},
     )
 
-    script = r'''
+    script = '''
 import json
+import sys
 from semantik_architect import SemantikArchitect
-app=SemantikArchitect.from_runtime_root(%r)
-ids=%r
-print(json.dumps({rid:app.validate_runtime(rid) for rid in ids}))
-''' % (str(runtime_root), runtime_ids)
-    dynamic = run_target_python(cfg, ["-c", script], timeout=180)
+app = SemantikArchitect.from_runtime_root(sys.argv[1])
+print(json.dumps({rid: app.validate_runtime(rid) for rid in sys.argv[2:]}))
+'''
+    # Keep the path in argv so the Python launcher translates it for WSL.
+    dynamic = run_target_python(cfg, ["-c", script, str(runtime_root), *runtime_ids], timeout=180)
     data = json_from_stdout(dynamic)
     if dynamic.get("exit_code") != 0 or not isinstance(data, dict):
         report.add(
