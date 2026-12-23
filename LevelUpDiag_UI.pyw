@@ -317,7 +317,8 @@ class LevelUpDiagUI(tk.Tk):
         return target / control
 
     def _latest_summary(self, target: Path) -> Path:
-        return self._control_root(target) / "latest" / "summary.json"
+        from levelupdiag_core.latest import latest_summary
+        return latest_summary(self._control_root(target))
 
     def _open_latest_report(self) -> None:
         try:

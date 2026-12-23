@@ -15,7 +15,7 @@ The UI starts `levelupdiag.py` as a subprocess. This preserves the CLI's worker 
 Campaign results are read from:
 
 ```text
-<TARGET>/.levelupdiag/latest/summary.json
+<TARGET>/.levelupdiag/latest.json (older runs use latest/summary.json)
 <TARGET>/.levelupdiag/runs/<RUN_ID>/...
 ```
 

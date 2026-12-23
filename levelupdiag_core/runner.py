@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import json
 import os
-import shutil
 import subprocess
 import sys
 import time
@@ -13,6 +12,7 @@ from pathlib import Path
 
 from . import SUMMARY_SCHEMA, VERSION
 from .config import load_config
+from .latest import publish_latest
 from .manifest import load_manifest, resolve_selection
 from .util import read_json, utc_now, write_json
 from .verdicts import campaign_verdict, exit_code
@@ -192,12 +192,5 @@ def run_campaign(tool_root: Path, selection: str, target_override=None, jobs=Non
     txt += [f"{r['level_id']:>3}  {r['verdict']:<12} {r['level_name']}" for r in ordered]
     if protection: txt += ["", "ERROR: tracked VCS state changed during diagnostics."]
     (run_root / "summary.txt").write_text("\n".join(txt)+"\n", encoding="utf-8")
-    latest = control / "latest"
-    latest.mkdir(parents=True, exist_ok=True)
-    write_json(latest / "summary.json", summary)
-    for r in ordered:
-        src = run_root / "levels" / r["level_id"] / "result.json"
-        dst = latest / r["level_id"] / "result.json"
-        dst.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(src, dst)
+    publish_latest(control, run_root, summary)
     return summary, exit_code(verdict), run_root
